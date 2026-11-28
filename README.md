@@ -28,4 +28,9 @@ Aplikasi pencatatan film pribadi berbasis **Flutter** (`mymovielist_103082400033
 
 ## Menjalankan Proyek
 
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run
 ```
