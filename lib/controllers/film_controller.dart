@@ -14,9 +14,7 @@ class FilmController extends GetxController {
     if (filterGenre.value.isEmpty) {
       return daftarFilm.toList();
     }
-    return daftarFilm
-        .where((film) => film.genre == filterGenre.value)
-        .toList();
+    return daftarFilm.where((film) => film.genre == filterGenre.value).toList();
   }
 
   /// Mengembalikan maksimal 3 film terbaru untuk ditampilkan di Beranda.

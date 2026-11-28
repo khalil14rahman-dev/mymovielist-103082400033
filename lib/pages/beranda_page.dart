@@ -1,14 +1,37 @@
-// Halaman tab Beranda dengan Stack gradient header, Card statistik reaktif, dan film terbaru.
-
-import 'dart:io';
+// Halaman tab Beranda dengan header gradien, card statistik tumpang tindih, dan daftar horizontal film terbaru.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mymovielist_103082400033/controllers/film_controller.dart';
+import 'package:mymovielist_103082400033/models/film.dart';
 import 'package:mymovielist_103082400033/pages/film_detail_page.dart';
+import 'package:mymovielist_103082400033/widgets/poster_image.dart';
 
 class BerandaPage extends StatelessWidget {
   const BerandaPage({super.key});
+
+  String _hitungGenreTop(List<Film> films) {
+    if (films.isEmpty) return '-';
+    final Map<String, int> frekuensi = {};
+    for (final film in films) {
+      frekuensi[film.genre] = (frekuensi[film.genre] ?? 0) + 1;
+    }
+    String topGenre = films.first.genre;
+    int maxCount = 0;
+    frekuensi.forEach((genre, count) {
+      if (count > maxCount) {
+        maxCount = count;
+        topGenre = genre;
+      }
+    });
+    return topGenre;
+  }
+
+  double _hitungRataRating(List<Film> films) {
+    if (films.isEmpty) return 0.0;
+    final total = films.fold<double>(0.0, (sum, item) => sum + item.rating);
+    return total / films.length;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,10 +39,11 @@ class BerandaPage extends StatelessWidget {
 
     return Scaffold(
       body: Obx(() {
-        final totalFilm = c.daftarFilm.length;
-        final rataRating = c.rataRating.toStringAsFixed(2);
-        final genreTop = c.genreTeratas;
-        final terbaru = c.filmTerbaru;
+        final semuaFilm = c.daftarFilm;
+        final totalFilm = semuaFilm.length;
+        final rataRating = _hitungRataRating(semuaFilm);
+        final genreTop = _hitungGenreTop(semuaFilm);
+        final filmTerbaru = semuaFilm.reversed.take(3).toList();
 
         return SingleChildScrollView(
           child: Column(
@@ -29,12 +53,11 @@ class BerandaPage extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   Container(
-                    height: 190,
                     width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(20, 48, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(20, 48, 20, 64),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Colors.indigo, Colors.deepPurple],
+                        colors: [Color(0xFF3F51B5), Color(0xFF7B1FA2)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -46,36 +69,50 @@ class BerandaPage extends StatelessWidget {
                           'MyMovieList',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 24,
+                            fontSize: 26,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         SizedBox(height: 4),
                         Text(
                           'Ringkasan tontonan & statistik pribadimu',
-                          style: TextStyle(color: Colors.white70, fontSize: 13),
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 14,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 130, 16, 0),
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: -36,
                     child: Card(
                       elevation: 4,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           vertical: 16,
-                          horizontal: 8,
+                          horizontal: 12,
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            _StatItem(label: 'Total Film', value: '$totalFilm'),
-                            _StatItem(label: 'Rata Rating', value: rataRating),
-                            _StatItem(label: 'Genre Top', value: genreTop),
+                            _StatItem(
+                              nilai: '$totalFilm',
+                              label: 'Total Film',
+                            ),
+                            _StatItem(
+                              nilai: rataRating.toStringAsFixed(2),
+                              label: 'Rata Rating',
+                            ),
+                            _StatItem(
+                              nilai: genreTop,
+                              label: 'Genre Top',
+                            ),
                           ],
                         ),
                       ),
@@ -83,100 +120,95 @@ class BerandaPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 52),
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
                   'Film Terbaru',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 175,
-                child: terbaru.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'Belum ada film tercatat.',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      )
-                    : ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        itemCount: terbaru.length,
-                        itemBuilder: (context, index) {
-                          final film = terbaru[index];
-                          return GestureDetector(
-                            onTap: () =>
-                                Get.to(() => FilmDetailPage(filmId: film.id)),
-                            child: Container(
-                              width: 135,
-                              margin: const EdgeInsets.symmetric(horizontal: 4),
-                              child: Card(
-                                clipBehavior: Clip.antiAlias,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child:
-                                          film.posterPath != null &&
-                                              film.posterPath!.isNotEmpty
-                                          ? Image.file(
-                                              File(film.posterPath!),
-                                              width: double.infinity,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (_, _, _) =>
-                                                  Container(
-                                                    color:
-                                                        Colors.indigo.shade50,
-                                                    child: const Center(
-                                                      child: Icon(Icons.movie),
-                                                    ),
-                                                  ),
-                                            )
-                                          : Container(
-                                              width: double.infinity,
-                                              color: Colors.indigo.shade50,
-                                              child: const Center(
-                                                child: Icon(Icons.movie),
-                                              ),
-                                            ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.all(8),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            film.judul,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 13,
-                                            ),
-                                          ),
-                                          Text(
-                                            '★ ${film.rating.toStringAsFixed(1)}',
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.amber,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+              const SizedBox(height: 12),
+              if (filmTerbaru.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                  child: Text('Belum ada film yang ditambahkan.'),
+                )
+              else
+                SizedBox(
+                  height: 195,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: filmTerbaru.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 12),
+                    itemBuilder: (context, index) {
+                      final film = filmTerbaru[index];
+                      return SizedBox(
+                        width: 135,
+                        child: Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: () {
+                              Get.to(() => FilmDetailPage(filmId: film.id));
+                            },
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                PosterImage(
+                                  posterPath: film.posterPath,
+                                  width: double.infinity,
+                                  height: 115,
+                                  fit: BoxFit.cover,
+                                  iconSize: 36,
                                 ),
-                              ),
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    10,
+                                    8,
+                                    10,
+                                    4,
+                                  ),
+                                  child: Text(
+                                    film.judul,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.star,
+                                        size: 15,
+                                        color: Colors.amber.shade700,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        film.rating.toStringAsFixed(1),
+                                        style: const TextStyle(fontSize: 13),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                          );
-                        },
-                      ),
-              ),
-              const SizedBox(height: 20),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              const SizedBox(height: 24),
             ],
           ),
         );
@@ -186,23 +218,23 @@ class BerandaPage extends StatelessWidget {
 }
 
 class _StatItem extends StatelessWidget {
+  final String nilai;
   final String label;
-  final String value;
 
-  const _StatItem({required this.label, required this.value});
+  const _StatItem({required this.nilai, required this.label});
 
   @override
   Widget build(BuildContext context) {
-    return Flexible(
+    return Expanded(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            value,
+            nilai,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 17,
+              fontSize: 18,
               fontWeight: FontWeight.bold,
               color: Colors.indigo,
             ),
@@ -212,7 +244,10 @@ class _StatItem extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: Colors.black54),
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.black54,
+            ),
           ),
         ],
       ),
