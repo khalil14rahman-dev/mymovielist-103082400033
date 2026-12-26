@@ -1,4 +1,4 @@
-// Halaman detail film dengan poster/placeholder, chip genre berwarna, rating bintang, tanggal, catatan, dan FAB kamera.
+// Halaman detail film dengan poster/placeholder, chip genre berwarna, rating bintang, tanggal, lokasi, catatan, dan FAB kamera.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -73,6 +73,9 @@ class FilmDetailPage extends StatelessWidget {
       }
 
       final chipColor = _warnaGenre(film.genre);
+      final adaAlamat =
+          film.lokasiAlamat != null && film.lokasiAlamat!.trim().isNotEmpty;
+      final adaKoordinat = film.lokasiLat != null && film.lokasiLng != null;
 
       return Scaffold(
         appBar: AppBar(title: const Text('Detail Film')),
@@ -121,7 +124,63 @@ class FilmDetailPage extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 18,
+                              color: Colors.teal.shade700,
+                            ),
+                            const SizedBox(width: 6),
+                            const Text(
+                              'Lokasi Tonton',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        if (adaAlamat || adaKoordinat) ...[
+                          if (adaAlamat)
+                            Text(
+                              film.lokasiAlamat!,
+                              style: const TextStyle(fontSize: 14),
+                            ),
+                          if (adaKoordinat) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              'Koordinat: ${film.lokasiLat!.toStringAsFixed(6)}, ${film.lokasiLng!.toStringAsFixed(6)}',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.teal.shade800,
+                              ),
+                            ),
+                          ],
+                        ] else
+                          const Text(
+                            'Belum ada lokasi tersimpan. Pilih titik bioskop lewat tab Lokasi.',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.black54,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
                 child: Card(

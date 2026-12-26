@@ -1,8 +1,9 @@
-// Halaman utama dengan BottomNavigationBar dan IndexedStack agar state tab tidak hilang.
+// Halaman utama dengan 5 tab BottomNavigationBar dan IndexedStack agar state tab tidak hilang.
 
 import 'package:flutter/material.dart';
 import 'package:mymovielist_103082400033/pages/beranda_page.dart';
 import 'package:mymovielist_103082400033/pages/film_list_page.dart';
+import 'package:mymovielist_103082400033/pages/lokasi_page.dart';
 import 'package:mymovielist_103082400033/pages/nobar_page.dart';
 import 'package:mymovielist_103082400033/pages/rekomendasi_page.dart';
 
@@ -21,6 +22,7 @@ class _HomePageState extends State<HomePage> {
     FilmListPage(),
     RekomendasiPage(),
     NobarPage(),
+    LokasiPage(),
   ];
 
   @override
@@ -29,6 +31,8 @@ class _HomePageState extends State<HomePage> {
       body: IndexedStack(index: _selectedIndex, children: _pages),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
+        selectedFontSize: 11,
+        unselectedFontSize: 10.5,
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
         items: const [
@@ -39,6 +43,7 @@ class _HomePageState extends State<HomePage> {
             label: 'Rekomendasi',
           ),
           BottomNavigationBarItem(icon: Icon(Icons.groups), label: 'Nobar'),
+          BottomNavigationBarItem(icon: Icon(Icons.map), label: 'Lokasi'),
         ],
       ),
     );

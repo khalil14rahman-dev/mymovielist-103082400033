@@ -1,4 +1,4 @@
-// Halaman edit film dengan form ter-prefill, validasi judul, tombol BATAL, dan tombol PERBARUI.
+// Halaman edit film dengan form ter-prefill, validasi judul, mempertahankan lokasi, tombol BATAL, dan PERBARUI.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -62,6 +62,9 @@ class _FilmEditPageState extends State<FilmEditPage> {
       tglTonton: _tanggalTonton,
       catatan: _catatanController.text.trim(),
       posterPath: widget.film.posterPath,
+      lokasiAlamat: widget.film.lokasiAlamat,
+      lokasiLat: widget.film.lokasiLat,
+      lokasiLng: widget.film.lokasiLng,
     );
 
     c.updateFilm(filmUpdate);
@@ -72,6 +75,8 @@ class _FilmEditPageState extends State<FilmEditPage> {
   Widget build(BuildContext context) {
     final tanggalFormatted =
         '${_tanggalTonton.day.toString().padLeft(2, '0')}-${_tanggalTonton.month.toString().padLeft(2, '0')}-${_tanggalTonton.year}';
+    final adaLokasi = widget.film.lokasiAlamat != null &&
+        widget.film.lokasiAlamat!.trim().isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Edit Film')),
@@ -154,6 +159,29 @@ class _FilmEditPageState extends State<FilmEditPage> {
                 border: OutlineInputBorder(),
               ),
             ),
+            if (adaLokasi) ...[
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 16,
+                    color: Colors.teal.shade700,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Lokasi tersimpan: ${widget.film.lokasiAlamat!}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.teal.shade800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 24),
             Row(
               children: [
