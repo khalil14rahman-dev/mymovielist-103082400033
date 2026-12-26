@@ -1,12 +1,17 @@
-// Entry point aplikasi MyMovieList dengan konfigurasi GetMaterialApp dan registrasi FilmController.
+// Entry point aplikasi MyMovieList dengan inisialisasi Firebase, GetMaterialApp, dan registrasi FilmController.
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mymovielist_103082400033/controllers/film_controller.dart';
+import 'package:mymovielist_103082400033/firebase_options.dart';
 import 'package:mymovielist_103082400033/pages/home_page.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   Get.put(FilmController());
   runApp(const MyMovieListApp());
 }

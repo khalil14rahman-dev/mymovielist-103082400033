@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"mymovielist-uas","appId":"1:433205252664:android:2ad8c9d49d4a74645e4ccd","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"mymovielist-uas","configurations":{"android":"1:433205252664:android:2ad8c9d49d4a74645e4ccd","web":"1:433205252664:web:371a4452e126c5f85e4ccd"}}}}}}

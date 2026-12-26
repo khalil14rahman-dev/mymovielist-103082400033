@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:mymovielist_103082400033/pages/beranda_page.dart';
 import 'package:mymovielist_103082400033/pages/film_list_page.dart';
+import 'package:mymovielist_103082400033/pages/nobar_page.dart';
 import 'package:mymovielist_103082400033/pages/rekomendasi_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -19,6 +20,7 @@ class _HomePageState extends State<HomePage> {
     BerandaPage(),
     FilmListPage(),
     RekomendasiPage(),
+    NobarPage(),
   ];
 
   @override
@@ -36,6 +38,7 @@ class _HomePageState extends State<HomePage> {
             icon: Icon(Icons.explore),
             label: 'Rekomendasi',
           ),
+          BottomNavigationBarItem(icon: Icon(Icons.groups), label: 'Nobar'),
         ],
       ),
     );
