@@ -1,4 +1,5 @@
-// Widget kartu item film pada tab Daftar Film dengan navigasi tap ke detail, long-press ke edit, dan double-tap untuk hapus.
+// Widget kartu item film dengan tombol Edit (ModalBottomSheet), tombol Delete (konfirmasi),
+// serta gesture UTS: tap ke detail, long-press ke edit page, dan double-tap untuk hapus.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -6,6 +7,7 @@ import 'package:mymovielist_103082400033/controllers/film_controller.dart';
 import 'package:mymovielist_103082400033/models/film.dart';
 import 'package:mymovielist_103082400033/pages/film_detail_page.dart';
 import 'package:mymovielist_103082400033/pages/film_edit_page.dart';
+import 'package:mymovielist_103082400033/widgets/form_film_sheet.dart';
 import 'package:mymovielist_103082400033/widgets/poster_image.dart';
 
 class KartuFilm extends StatelessWidget {
@@ -32,7 +34,6 @@ class KartuFilm extends StatelessWidget {
                 foregroundColor: Colors.white,
               ),
               onPressed: () {
-                // Tutup dialog lebih dulu sebelum hapusFilm() memunculkan Get.snackbar
                 Navigator.of(dialogContext).pop();
                 controller.hapusFilm(film.id);
               },
@@ -41,6 +42,15 @@ class KartuFilm extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  void _bukaEditSheet(BuildContext context) {
+    final controller = Get.find<FilmController>();
+    FormFilmSheet.tampilkan(
+      context,
+      controller: controller,
+      filmAwal: film,
     );
   }
 
@@ -58,13 +68,14 @@ class KartuFilm extends StatelessWidget {
         },
         onDoubleTap: () => _konfirmasiHapus(context),
         child: ListTile(
+          contentPadding: const EdgeInsets.only(left: 12, right: 4, top: 2, bottom: 2),
           leading: PosterImage(
             posterPath: film.posterPath,
-            width: 56,
-            height: 56,
+            width: 52,
+            height: 52,
             fit: BoxFit.cover,
             borderRadius: BorderRadius.circular(8),
-            iconSize: 28,
+            iconSize: 26,
           ),
           title: Text(
             film.judul,
@@ -74,8 +85,30 @@ class KartuFilm extends StatelessWidget {
           ),
           subtitle: Text(
             '${film.genre} • Rating: ${film.rating.toStringAsFixed(1)}/10',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: 'Edit Film',
+                icon: const Icon(Icons.edit_outlined, size: 20),
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(),
+                padding: const EdgeInsets.all(6),
+                onPressed: () => _bukaEditSheet(context),
+              ),
+              IconButton(
+                tooltip: 'Hapus Film',
+                icon: Icon(Icons.delete_outline, size: 20, color: Colors.red.shade600),
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(),
+                padding: const EdgeInsets.all(6),
+                onPressed: () => _konfirmasiHapus(context),
+              ),
+            ],
+          ),
         ),
       ),
     );
