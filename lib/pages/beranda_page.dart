@@ -1,37 +1,14 @@
-// Halaman tab Beranda dengan header gradien, card statistik tumpang tindih, dan daftar horizontal film terbaru.
+// Halaman tab Beranda dengan header gradien, akses Profil, card statistik, dan daftar horizontal film terbaru.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mymovielist_103082400033/controllers/film_controller.dart';
-import 'package:mymovielist_103082400033/models/film.dart';
 import 'package:mymovielist_103082400033/pages/film_detail_page.dart';
+import 'package:mymovielist_103082400033/pages/profil_page.dart';
 import 'package:mymovielist_103082400033/widgets/poster_image.dart';
 
 class BerandaPage extends StatelessWidget {
   const BerandaPage({super.key});
-
-  String _hitungGenreTop(List<Film> films) {
-    if (films.isEmpty) return '-';
-    final Map<String, int> frekuensi = {};
-    for (final film in films) {
-      frekuensi[film.genre] = (frekuensi[film.genre] ?? 0) + 1;
-    }
-    String topGenre = films.first.genre;
-    int maxCount = 0;
-    frekuensi.forEach((genre, count) {
-      if (count > maxCount) {
-        maxCount = count;
-        topGenre = genre;
-      }
-    });
-    return topGenre;
-  }
-
-  double _hitungRataRating(List<Film> films) {
-    if (films.isEmpty) return 0.0;
-    final total = films.fold<double>(0.0, (sum, item) => sum + item.rating);
-    return total / films.length;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +18,9 @@ class BerandaPage extends StatelessWidget {
       body: Obx(() {
         final semuaFilm = c.daftarFilm;
         final totalFilm = semuaFilm.length;
-        final rataRating = _hitungRataRating(semuaFilm);
-        final genreTop = _hitungGenreTop(semuaFilm);
-        final filmTerbaru = semuaFilm.reversed.take(3).toList();
+        final rataRating = c.rataRating;
+        final genreTop = semuaFilm.isEmpty ? '-' : c.genreTeratas;
+        final filmTerbaru = c.filmTerbaru;
 
         return SingleChildScrollView(
           child: Column(
@@ -54,7 +31,7 @@ class BerandaPage extends StatelessWidget {
                 children: [
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(20, 48, 20, 64),
+                    padding: const EdgeInsets.fromLTRB(20, 48, 12, 64),
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         colors: [Color(0xFF3F51B5), Color(0xFF7B1FA2)],
@@ -62,23 +39,39 @@ class BerandaPage extends StatelessWidget {
                         end: Alignment.bottomRight,
                       ),
                     ),
-                    child: const Column(
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'MyMovieList',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'MyMovieList',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Ringkasan tontonan & statistik pribadimu',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Ringkasan tontonan & statistik pribadimu',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 14,
+                        IconButton(
+                          tooltip: 'Profil',
+                          onPressed: () => Get.to(() => const ProfilPage()),
+                          icon: const Icon(
+                            Icons.account_circle,
+                            color: Colors.white,
+                            size: 32,
                           ),
                         ),
                       ],
